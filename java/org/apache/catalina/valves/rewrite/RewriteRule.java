@@ -27,6 +27,7 @@ public class RewriteRule {
     protected RewriteCond[] conditions = new RewriteCond[0];
 
     protected static ThreadLocal<Pattern> pattern = new ThreadLocal<>();
+    private final ThreadLocal<Pattern> compiledPattern = new ThreadLocal<>();
     protected Substitution substitution = null;
 
     protected String patternString = null;
@@ -86,7 +87,7 @@ public class RewriteRule {
      * @return <code>null</code> if no rewrite took place
      */
     public CharSequence evaluate(CharSequence url, Resolver resolver) {
-        Pattern pattern = RewriteRule.pattern.get();
+        Pattern pattern = compiledPattern.get();
         if (pattern == null) {
             // Parse the pattern
             int flags = 0;
@@ -94,7 +95,7 @@ public class RewriteRule {
                 flags |= Pattern.CASE_INSENSITIVE;
             }
             pattern = Pattern.compile(patternString, flags);
-            RewriteRule.pattern.set(pattern);
+            compiledPattern.set(pattern);
         }
         Matcher matcher = pattern.matcher(url);
         // Use XOR
